@@ -1,767 +1,412 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AQUA FLIGHT | Diving Simulator</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AQUA FLIGHT — Diving Simulator</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#071827;color:white;font-family:Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071827;color:#fff;font-family:Arial,sans-serif}
 canvas{display:block}
-button,select{font:inherit}
-button{cursor:pointer}
-#menu,#gameUI,#result{position:fixed;inset:0}
-#menu{z-index:5;background:linear-gradient(90deg,rgba(3,13,28,.88),rgba(3,13,28,.25));display:flex;align-items:center;padding:5vw}
-.logo{font-size:clamp(35px,6vw,75px);font-weight:900;letter-spacing:-3px;color:#65caff}
-.logo span{color:white}
-.tagline{letter-spacing:5px;color:#a9dfff;margin:5px 0 35px}
-.menuContent{width:min(520px,90vw)}
-.menuPanel{background:rgba(5,22,39,.83);border:1px solid #4385aa;border-radius:14px;padding:18px;margin:12px 0;backdrop-filter:blur(12px)}
-.menuPanel h3{margin:0 0 12px;color:#75d1ff;font-size:14px;letter-spacing:2px}
-.menuButton{display:block;width:100%;padding:15px;margin:8px 0;border:1px solid #427c9d;border-radius:8px;background:rgba(16,61,89,.8);color:white;text-align:left;font-weight:bold}
-.menuButton:hover,.menuButton.active{background:#087eb9;border-color:#8bdbff}
+#menu,#hud,#result{position:fixed;inset:0}
+#menu{z-index:5;display:flex;align-items:center;padding:4vw;background:linear-gradient(90deg,rgba(3,13,28,.9),rgba(3,13,28,.2))}
+.menuContent{width:min(490px,94vw);max-height:94vh;overflow:auto}
+.logo{font-size:clamp(38px,6vw,72px);font-weight:900;letter-spacing:-3px;color:#69d0ff}.logo span{color:white}
+.tag{letter-spacing:4px;color:#b5dff5;margin:0 0 22px;font-size:12px}
+.panel{background:rgba(5,22,39,.88);border:1px solid #4385aa;border-radius:13px;padding:17px;margin:10px 0;backdrop-filter:blur(12px)}
+.panel h3{margin:0 0 12px;color:#78d6ff;font-size:13px;letter-spacing:2px}
+button,select{font:inherit}button{cursor:pointer}
+.menuButton{display:block;width:100%;padding:13px;margin:7px 0;border:1px solid #427c9d;border-radius:8px;background:rgba(16,61,89,.88);color:white;text-align:left;font-weight:bold}
+.menuButton:hover,.menuButton.active{background:#087eb9;border-color:#9ee5ff}
 select{background:#102f48;color:white;border:1px solid #4c87a7;border-radius:7px;padding:10px;width:100%}
-.optionRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.optionRow button{background:#163b55;color:white;border:1px solid #426b87;padding:10px;border-radius:7px}
-.optionRow button.active{background:#087eb9;border-color:#9ee5ff}
-#gameUI{z-index:2;pointer-events:none;display:none}
-.hud{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start}
-.hudBox{background:#061a2bdc;border:1px solid #4c89a8;border-radius:10px;padding:13px 18px}
-#score{font-size:29px;color:#7cdbff;font-weight:bold}
-#controls{position:absolute;bottom:18px;left:18px;padding:13px 17px;background:#061a2be8;border:1px solid #477b99;border-radius:10px;font-size:13px;line-height:1.8}
-#tricks{position:absolute;bottom:18px;right:18px;background:#061a2be8;border:1px solid #477b99;padding:14px;border-radius:10px}
-#result{z-index:7;display:none;align-items:center;justify-content:center;background:#03101dcc}
-.resultBox{background:#09253b;border:1px solid #55b9e8;border-radius:16px;padding:30px;text-align:center;width:330px}
-.resultBox h1{color:#72d7ff}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}
+.row button{background:#163b55;color:white;border:1px solid #426b87;padding:10px 5px;border-radius:7px}
+.row button.active{background:#087eb9;border-color:#9ee5ff}
 .primary{background:linear-gradient(110deg,#087ebc,#23b7ed);color:white;border:0;padding:14px 23px;border-radius:8px;font-weight:bold;width:100%;margin-top:10px}
 .back{background:#18394e;color:white;border:1px solid #4b7892;padding:10px 15px;border-radius:7px;margin-top:10px}
-#customizer{display:none}
-#locationDescription{color:#a9c9dc;font-size:13px;line-height:1.5}
+#playSection,#customizer,#settings{display:none}
 #heightButtons{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.heightButton{padding:12px 3px!important;text-align:center!important}
-#hint{position:absolute;top:48%;width:100%;text-align:center;font-size:24px;font-weight:bold;text-shadow:0 3px 10px #000}
-@media(max-width:650px){
- #menu{padding:15px;overflow:auto}
- .menuContent{width:100%;padding-top:20px}
- #controls{font-size:11px}
-}
+#heightButtons button{padding:11px 2px;text-align:center}
+#hud{z-index:2;pointer-events:none;display:none}
+.hudrow{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between}
+.hudbox{background:#061a2bdd;border:1px solid #4c89a8;border-radius:10px;padding:12px 16px}
+#score{font-size:27px;color:#7cdbff;font-weight:bold}
+#controls{position:absolute;bottom:16px;left:16px;padding:12px 16px;background:#061a2be8;border:1px solid #477b99;border-radius:10px;font-size:12px;line-height:1.7}
+#tricks{position:absolute;bottom:16px;right:16px;background:#061a2be8;border:1px solid #477b99;padding:13px;border-radius:10px;font-size:13px}
+#hint{position:absolute;top:46%;width:100%;text-align:center;font-size:22px;font-weight:bold;text-shadow:0 3px 10px #000}
+#result{z-index:7;display:none;align-items:center;justify-content:center;background:#03101dcc}
+.resultBox{background:#09253b;border:1px solid #55b9e8;border-radius:16px;padding:28px;text-align:center;width:320px}
+.resultBox h1{color:#72d7ff}
+@media(max-width:650px){#menu{padding:12px}.menuContent{width:100%}.row{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-
 <body>
-
 <div id="menu">
  <div class="menuContent">
-  <div class="logo">AQUA <span>FLIGHT</span></div>
-  <div class="tagline">THE ULTIMATE DIVING SIMULATOR</div>
-
+  <div class="logo">AQUA <span>FLIGHT</span></div><div class="tag">THE ULTIMATE DIVING SIMULATOR</div>
   <div id="mainMenu">
    <button class="menuButton active" onclick="showSection('play')">▶ &nbsp; PLAY</button>
    <button class="menuButton" onclick="showSection('customizer')">♟ &nbsp; CHARACTER CUSTOMISATION</button>
    <button class="menuButton" onclick="showSection('settings')">⚙ &nbsp; SETTINGS</button>
-   <div class="menuPanel">
-    <h3>YOUR DIVING DESTINATION</h3>
-    <div id="locationDescription">Choose your location and diving height.</div>
-   </div>
   </div>
-
-  <div id="playSection" class="menuPanel">
+  <div id="playSection" class="panel">
    <h3>SELECT LOCATION</h3>
    <select id="locationSelect" onchange="changeLocation()">
-    <option value="tropical">Tropical Resort</option>
-    <option value="olympic">Olympic Arena</option>
-    <option value="mountain">Mountain Lake</option>
-    <option value="ocean">Ocean Cliffs</option>
-    <option value="city">Rooftop Infinity Pool</option>
+    <option value="tropical">Tropical Resort — outdoor</option>
+    <option value="olympic">Olympic Aquatic Centre — indoor</option>
+    <option value="mountain">Alpine Mountain Lake — outdoor</option>
+    <option value="ocean">Ocean Cliffs — outdoor</option>
+    <option value="city">Skyline Aquatic Club — indoor rooftop</option>
    </select>
-   <p id="locationDescription2">A beautiful tropical diving destination.</p>
+   <p id="locationDescription" style="font-size:13px;color:#b8d4e4">A tropical pool surrounded by palms and lush hills.</p>
    <h3>SELECT DIVING HEIGHT</h3>
    <div id="heightButtons">
-    <button class="heightButton" onclick="setHeight(1,this)">1m</button>
-    <button class="heightButton" onclick="setHeight(3,this)">3m</button>
-    <button class="heightButton" onclick="setHeight(5,this)">5m</button>
-    <button class="heightButton active" onclick="setHeight(7.5,this)">7.5m</button>
-    <button class="heightButton" onclick="setHeight(10,this)">10m</button>
+    <button onclick="setHeight(1,this)">1m</button><button onclick="setHeight(3,this)">3m</button><button onclick="setHeight(5,this)">5m</button><button class="active" onclick="setHeight(7.5,this)">7.5m</button><button onclick="setHeight(10,this)">10m</button>
    </div>
    <button class="primary" onclick="startGame()">START DIVING →</button>
    <button class="back" onclick="showSection('main')">BACK</button>
   </div>
-
-  <div id="customizer" class="menuPanel">
-   <h3>CHARACTER CUSTOMISATION</h3>
-   <p>SWIMWEAR</p>
-   <div class="optionRow">
-    <button onclick="setClothing('#102d55',this)" class="active">Navy</button>
-    <button onclick="setClothing('#d62929',this)">Red</button>
-    <button onclick="setClothing('#168b53',this)">Green</button>
-    <button onclick="setClothing('#eeeeee',this)">White</button>
-    <button onclick="setClothing('#161616',this)">Black</button>
-    <button onclick="setClothing('#8245b5',this)">Purple</button>
+  <div id="customizer" class="panel">
+   <h3>CHARACTER — SWIMWEAR COLOUR</h3>
+   <div class="row">
+    <button class="active" onclick="setClothing('#12365d',this)">Navy</button><button onclick="setClothing('#c92c38',this)">Red</button><button onclick="setClothing('#168b53',this)">Green</button><button onclick="setClothing('#eeeeee',this)">White</button><button onclick="setClothing('#17191d',this)">Black</button><button onclick="setClothing('#8245b5',this)">Purple</button>
    </div>
-   <p>HATS</p>
-   <div class="optionRow">
-    <button onclick="setHat('none',this)" class="active">No hat</button>
-    <button onclick="setHat('cap',this)">Baseball cap</button>
-    <button onclick="setHat('bucket',this)">Bucket hat</button>
-    <button onclick="setHat('beanie',this)">Beanie</button>
+   <h3>HAT</h3><div class="row">
+    <button class="active" onclick="setHat('none',this)">No hat</button><button onclick="setHat('cap',this)">Cap</button><button onclick="setHat('bucket',this)">Bucket hat</button><button onclick="setHat('beanie',this)">Beanie</button>
    </div>
-   <p>SKIN TONE</p>
-   <div class="optionRow">
-    <button onclick="setSkin('#f1c49c',this)">Light</button>
-    <button onclick="setSkin('#b77c58',this)">Medium</button>
-    <button onclick="setSkin('#70452f',this)">Dark</button>
+   <h3>SKIN TONE</h3><div class="row">
+    <button onclick="setSkin('#f1c49c',this)">Light</button><button class="active" onclick="setSkin('#b77c58',this)">Medium</button><button onclick="setSkin('#70452f',this)">Deep</button>
    </div>
    <button class="primary" onclick="showSection('main')">SAVE CHARACTER</button>
   </div>
-
-  <div id="settings" class="menuPanel" style="display:none">
-   <h3>GRAPHICS SETTINGS</h3>
-   <p>Graphics quality</p>
-   <select id="quality" onchange="setQuality(this.value)">
-    <option value="1">High</option>
-    <option value="1.5">Ultra</option>
-    <option value="0.75">Balanced</option>
-   </select>
-   <p>Camera distance</p>
-   <select id="cameraDistance">
-    <option value="10">Close</option>
-    <option value="15" selected>Normal</option>
-    <option value="22">Far</option>
-   </select>
+  <div id="settings" class="panel">
+   <h3>GRAPHICS</h3><select id="quality" onchange="setQuality(this.value)"><option value="0.8">Balanced</option><option value="1" selected>High</option><option value="1.35">Ultra</option></select>
    <button class="primary" onclick="showSection('main')">BACK</button>
   </div>
  </div>
 </div>
-
-<div id="gameUI">
- <div class="hud">
-  <div class="hudBox">
-   <b style="color:#72d7ff;letter-spacing:2px">AQUA FLIGHT</b>
-   <div id="locationHUD" style="font-size:12px;margin-top:6px">TROPICAL RESORT</div>
-  </div>
-  <div class="hudBox" style="text-align:right">
-   <small>HEIGHT</small>
-   <div id="heightHUD">7.5M</div>
-   <small> SCORE</small>
-   <div id="score">0.0</div>
-  </div>
+<div id="hud">
+ <div class="hudrow">
+  <div class="hudbox"><b style="color:#72d7ff;letter-spacing:2px">AQUA FLIGHT</b><div id="locationHUD" style="font-size:11px;margin-top:5px"></div></div>
+  <div class="hudbox" style="text-align:right"><small>HEIGHT</small><div id="heightHUD"></div><small>SCORE</small><div id="score">0.0</div></div>
  </div>
-
- <div id="controls">
-  <b style="color:#78d9ff">DIVING CONTROLS</b><br>
-  SPACE – Jump<br>
-  W – Forward flip<br>
-  S – Backward flip<br>
-  A / D – Twists<br>
-  SHIFT – Tuck<br>
-  CTRL – Straighten<br>
-  ESC – Return to menu
- </div>
- <div id="tricks">
-  <b>YOUR DIVE</b>
-  <div id="trickInfo">Ready to dive</div>
- </div>
+ <div id="controls"><b style="color:#78d9ff">FLIGHT CONTROLS</b><br>SPACE — Jump<br>W / S — Forward / backward flip<br>A / D — Twist<br>SHIFT — Tuck<br>CTRL — Straighten<br>ESC — Menu</div>
+ <div id="tricks"><b>YOUR DIVE</b><div id="trickInfo">Ready to dive</div></div>
  <div id="hint">PRESS SPACE TO JUMP</div>
 </div>
+<div id="result"><div class="resultBox"><h1>DIVE COMPLETE</h1><div id="finalScore" style="font-size:42px">0.0</div><p id="finalDetails"></p><button class="primary" onclick="restartDive()">DIVE AGAIN</button><button class="back" onclick="returnMenu()">MAIN MENU</button></div></div>
 
-<div id="result">
- <div class="resultBox">
-  <h1>DIVE COMPLETE</h1>
-  <div style="font-size:42px" id="finalScore">8.5</div>
-  <p id="finalDetails">Great dive!</p>
-  <button class="primary" onclick="restartDive()">DIVE AGAIN</button>
-  <button class="back" onclick="returnMenu()">MAIN MENU</button>
- </div>
-</div>
-
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-</script>
-
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
-
 import * as THREE from 'three';
-
 const $=id=>document.getElementById(id);
-
-const locations={
- tropical:{name:"TROPICAL RESORT",sky:0x83c9ed,water:0x078bb7,ground:0xdbcaa6,description:"Palm trees, sunshine and crystal-clear tropical water.",sun:0xffe4a5},
- olympic:{name:"OLYMPIC ARENA",sky:0x8bacc5,water:0x087da8,ground:0x8296a4,description:"A professional indoor competition pool.",sun:0xffffff},
- mountain:{name:"MOUNTAIN LAKE",sky:0x83b5d3,water:0x176c91,ground:0x637e6c,description:"A beautiful mountain lake surrounded by cliffs.",sun:0xfff0c7},
- ocean:{name:"OCEAN CLIFFS",sky:0x8cbfe0,water:0x086c91,ground:0x776c62,description:"A dramatic coastal diving location above the ocean.",sun:0xffe1b1},
- city:{name:"ROOFTOP INFINITY POOL",sky:0x839fbd,water:0x168cba,ground:0x687c8a,description:"A luxury rooftop pool overlooking a modern city.",sun:0xffd9ad}
+const presets={
+ tropical:{name:"TROPICAL RESORT",sky:0x83c9ed,water:0x087fae,desc:"Palm trees, lush green hills and a sunlit resort pool.",indoor:false},
+ olympic:{name:"OLYMPIC AQUATIC CENTRE",sky:0x263e56,water:0x087da8,desc:"A huge enclosed competition arena, packed grandstands and bright floodlights.",indoor:true},
+ mountain:{name:"ALPINE MOUNTAIN LAKE",sky:0x91b9d0,water:0x176c91,desc:"A natural lake beneath towering, rocky alpine peaks.",indoor:false},
+ ocean:{name:"OCEAN CLIFFS",sky:0x8cbfe0,water:0x086c91,desc:"A dramatic coastal pool overlooking rugged sea cliffs.",indoor:false},
+ city:{name:"SKYLINE AQUATIC CLUB",sky:0x718da9,water:0x168cba,desc:"A premium indoor rooftop aquatic centre with city views.",indoor:true}
 };
-
-let selectedLocation="tropical";
-let selectedHeight=7.5;
-let clothing="#102d55";
-let skinColor="#b77c58";
-let hatType="none";
-let quality=1;
-
-window.showSection=function(section){
- $("mainMenu").style.display=section==="main"?"block":"none";
- $("playSection").style.display=section==="play"?"block":"none";
- $("customizer").style.display=section==="customizer"?"block":"none";
- $("settings").style.display=section==="settings"?"block":"none";
- if(section==="main"){
-  $("mainMenu").style.display="block";
-  $("playSection").style.display="none";
- }
+let selectedLocation='tropical',selectedHeight=7.5,quality=1,playing=false,airborne=false,finished=false;
+let clothing='#12365d',skinTone='#b77c58',hatType='none';
+window.showSection=s=>{
+ $('mainMenu').style.display=s==='main'?'block':'none';
+ $('playSection').style.display=s==='play'?'block':'none';
+ $('customizer').style.display=s==='customizer'?'block':'none';
+ $('settings').style.display=s==='settings'?'block':'none';
 };
-
-window.changeLocation=function(){
- selectedLocation=$("locationSelect").value;
- const l=locations[selectedLocation];
- $("locationDescription2").textContent=l.description;
- $("locationDescription").textContent=l.name+" — "+l.description;
- rebuildEnvironment();
+window.changeLocation=()=>{
+ selectedLocation=$('locationSelect').value;
+ $('locationDescription').textContent=presets[selectedLocation].desc;
+ buildEnvironment();
 };
-
-window.setHeight=function(h,button){
- selectedHeight=h;
- document.querySelectorAll(".heightButton").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
+window.setHeight=(h,b)=>{
+ selectedHeight=h;document.querySelectorAll('#heightButtons button').forEach(x=>x.classList.remove('active'));b.classList.add('active');buildEnvironment();
 };
-
-window.setClothing=function(c,b){
- clothing=c;
- document.querySelectorAll("#customizer .optionRow button").forEach(x=>{
-  if(x.parentElement===b.parentElement)x.classList.remove("active");
- });
- b.classList.add("active");
- swimsuit.material.color.set(c);
-};
-
-window.setSkin=function(c,b){
- skinColor=c;
- skin.material.color.set(c);
- document.querySelectorAll("#customizer .optionRow button").forEach(x=>{
-  if(x.parentElement===b.parentElement)x.classList.remove("active");
- });
- b.classList.add("active");
-};
-
-window.setHat=function(type,b){
- hatType=type;
- document.querySelectorAll("#customizer .optionRow button").forEach(x=>{
-  if(x.parentElement===b.parentElement)x.classList.remove("active");
- });
- b.classList.add("active");
- updateHat();
-};
-
-window.setQuality=function(q){
- quality=Number(q);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio*quality,2));
-};
+window.setClothing=(c,b)=>{clothing=c;swimMat.color.set(c);mark(b)};
+window.setSkin=(c,b)=>{skinTone=c;skinMat.color.set(c);mark(b)};
+function mark(b){[...b.parentElement.children].forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+window.setHat=(h,b)=>{hatType=h;buildHat();mark(b)};
+window.setQuality=q=>{quality=Number(q);renderer.setPixelRatio(Math.min(devicePixelRatio*quality,2));renderer.setSize(innerWidth,innerHeight)};
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x83c9ed);
-scene.fog=new THREE.Fog(0x83c9ed,45,110);
-
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,250);
-camera.position.set(12,12,18);
-
+scene.background=new THREE.Color(presets.tropical.sky);
+scene.fog=new THREE.Fog(presets.tropical.sky,65,150);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
+camera.position.set(13,13,21);
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-document.body.prepend(renderer.domElement);
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xcceeff,0x3c4850,2.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe9cf,3.1);sun.position.set(-25,35,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8acfff,.8);fill.position.set(15,12,-15);scene.add(fill);
 
-const ambient=new THREE.HemisphereLight(0xcceeff,0x43505c,2);
-scene.add(ambient);
-
-const sun=new THREE.DirectionalLight(0xffe5c2,3);
-sun.position.set(-15,25,12);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-scene.add(sun);
-
-// Materials
-
-const swimsuit=new THREE.MeshPhysicalMaterial({
- color:clothing,roughness:.45,metalness:0,
- clearcoat:.3,clearcoatRoughness:.35
-});
-const skin=new THREE.MeshPhysicalMaterial({
- color:skinColor,roughness:.65,clearcoat:.12
-});
-const concrete=new THREE.MeshStandardMaterial({
- color:0x8799a3,roughness:.8
-});
-const metal=new THREE.MeshStandardMaterial({
- color:0xa9bdc9,metalness:.8,roughness:.25
-});
-
-// Sky shader
-
-const sky=new THREE.Mesh(
- new THREE.SphereGeometry(180,48,32),
- new THREE.ShaderMaterial({
-  side:THREE.BackSide,
-  uniforms:{
-   top:{value:new THREE.Color(0x286caa)},
-   bottom:{value:new THREE.Color(0xe4c8a1)},
-   sunDirection:{value:new THREE.Vector3(-.5,.7,.3).normalize()},
-   time:{value:0}
-  },
-  vertexShader:`
-   varying vec3 vWorld;
-   void main(){
-    vec4 world=modelMatrix*vec4(position,1.0);
-    vWorld=normalize(world.xyz-cameraPosition);
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-   }
-  `,
-  fragmentShader:`
-   varying vec3 vWorld;
-   uniform vec3 top;
-   uniform vec3 bottom;
-   uniform vec3 sunDirection;
-   uniform float time;
-   void main(){
-    float h=max(vWorld.y,0.0);
-    vec3 col=mix(bottom,top,pow(h,.65));
-    float sunDot=max(dot(normalize(vWorld),normalize(sunDirection)),0.0);
-    float glow=pow(sunDot,7.0)*.45+pow(sunDot,70.0)*1.5;
-    col+=vec3(1.0,.76,.48)*glow;
-    float haze=pow(1.0-h,.8)*.12;
-    col=mix(col,vec3(.75,.83,.9),haze);
-    gl_FragColor=vec4(col,1.0);
-   }
-  `
- })
-);
-scene.add(sky);
-
-// Procedural clouds
-
-const cloudCanvas=document.createElement("canvas");
-cloudCanvas.width=512;cloudCanvas.height=256;
-const ctx=cloudCanvas.getContext("2d");
-
-let seed=12;
-function rand(){
- seed=(seed*1664525+1013904223)>>>0;
- return seed/4294967296;
-}
-ctx.clearRect(0,0,512,256);
-for(let i=0;i<260;i++){
- let x=rand()*512,y=rand()*256;
- let r=12+rand()*35;
- let g=ctx.createRadialGradient(x,y,0,x,y,r);
- g.addColorStop(0,"rgba(255,255,255,.3)");
- g.addColorStop(1,"rgba(255,255,255,0)");
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
-cloudTexture.wrapS=THREE.RepeatWrapping;
-cloudTexture.wrapT=THREE.RepeatWrapping;
-
-const cloudMaterial=new THREE.MeshBasicMaterial({
- map:cloudTexture,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide
-});
-const clouds=[];
-for(let i=0;i<7;i++){
- const cloud=new THREE.Mesh(new THREE.PlaneGeometry(28,11),cloudMaterial);
- cloud.position.set(-35+i*12,27+(i%3)*5,-35-i*4);
- scene.add(cloud);clouds.push(cloud);
-}
-
-// Animated water shader
-
-const waterMaterial=new THREE.ShaderMaterial({
- transparent:false,
- uniforms:{
-  time:{value:0},
-  waterColor:{value:new THREE.Color(0x087fae)},
-  sunDirection:{value:new THREE.Vector3(-.5,.8,.4).normalize()}
- },
- vertexShader:`
-  varying vec3 vWorld;
-  varying vec3 vNormal;
-  uniform float time;
-  void main(){
-   vec3 p=position;
-   float w1=sin(p.x*1.2+time*1.1)*.075;
-   float w2=cos(p.y*1.5+time*1.4)*.045;
-   p.z+=w1+w2;
-   vec4 world=modelMatrix*vec4(p,1.0);
-   vWorld=world.xyz;
-   vNormal=normalize(normalMatrix*normal);
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
-  }
- `,
- fragmentShader:`
-  varying vec3 vWorld;
-  varying vec3 vNormal;
-  uniform float time;
-  uniform vec3 waterColor;
-  uniform vec3 sunDirection;
-  void main(){
-   vec3 n=normalize(vNormal);
-   float fresnel=pow(1.0-max(dot(n,normalize(cameraPosition-vWorld)),0.0),3.0);
-   float wave=sin(vWorld.x*2.4+time*1.7)*cos(vWorld.z*2.1+time)*.06;
-   float sparkle=pow(max(dot(reflect(-normalize(sunDirection),n),normalize(cameraPosition-vWorld)),0.0),30.0);
-   vec3 col=waterColor+wave;
-   col=mix(col,vec3(.55,.85,.96),fresnel*.5);
-   col+=vec3(1.0,.85,.65)*sparkle*.45;
-   gl_FragColor=vec4(col,1.0);
-  }
- `
-});
-
-const water=new THREE.Mesh(
- new THREE.PlaneGeometry(22,16,100,80),
- waterMaterial
-);
-water.rotation.x=-Math.PI/2;
-water.position.set(0,0,0);
-scene.add(water);
-
-// Environment
-
-const environment=new THREE.Group();
-scene.add(environment);
-
-function box(parent,w,h,d,x,y,z,material){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- m.position.set(x,y,z);
- m.castShadow=true;m.receiveShadow=true;
- parent.add(m);return m;
-}
-
-function rebuildEnvironment(){
- while(environment.children.length){
-  const c=environment.children.pop();
-  c.geometry?.dispose();
+// Procedural rock/concrete PBR-style textures: colour, roughness and bump maps.
+function makeTexture(base,seed=1){
+ const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+ x.fillStyle=base;x.fillRect(0,0,512,512);
+ let s=seed;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+ for(let i=0;i<8500;i++){
+  const v=Math.floor(rnd()*90-45),a=.08+rnd()*.25;
+  x.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${a})`;
+  const xx=rnd()*512,yy=rnd()*512,r=.5+rnd()*3;x.fillRect(xx,yy,r,r);
  }
- const l=locations[selectedLocation];
- scene.background=new THREE.Color(l.sky);
- scene.fog.color.set(l.sky);
- sky.material.uniforms.top.value.set(l.sky);
- waterMaterial.uniforms.waterColor.value.set(l.water);
-
- // Surrounding floor
- box(environment,120,.4,120,0,-.5,0,
-  new THREE.MeshStandardMaterial({color:l.ground,roughness:.9}));
-
- // Pool border
- for(let z of [-8,8]){
-  box(environment,23,.4,.45,0,.05,z,concrete);
+ for(let i=0;i<75;i++){
+  x.strokeStyle=`rgba(20,20,20,${rnd()*.12})`;x.lineWidth=.5+rnd()*2;x.beginPath();
+  let xx=rnd()*512,yy=rnd()*512;x.moveTo(xx,yy);x.lineTo(xx+(rnd()-.5)*100,yy+(rnd()-.5)*100);x.stroke();
  }
- for(let x of [-11,11]){
-  box(environment,.45,.4,16,x,.05,0,concrete);
+ const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,3);tex.colorSpace=THREE.SRGBColorSpace;
+ return tex;
+}
+const rockTex=makeTexture('#77766e',9),concreteTex=makeTexture('#929b9d',4),sandTex=makeTexture('#a79b80',7);
+const rockMat=new THREE.MeshStandardMaterial({map:rockTex,bumpMap:rockTex,bumpScale:.22,roughness:.95});
+const groundMat=new THREE.MeshStandardMaterial({map:sandTex,bumpMap:sandTex,bumpScale:.12,roughness:1});
+const concreteMat=new THREE.MeshStandardMaterial({map:concreteTex,bumpMap:concreteTex,bumpScale:.08,roughness:.8});
+const metalMat=new THREE.MeshStandardMaterial({color:0xaabdc7,metalness:.78,roughness:.26});
+const poolEdgeMat=new THREE.MeshPhysicalMaterial({color:0xd9e5e8,roughness:.28,clearcoat:.6});
+const environment=new THREE.Group();scene.add(environment);
+const waterMat=new THREE.ShaderMaterial({
+ uniforms:{time:{value:0},waterColor:{value:new THREE.Color(0x087fae)}},
+ vertexShader:`varying vec3 wp;varying vec3 vn;uniform float time;void main(){vec3 p=position;p.z+=sin(p.x*1.4+time*1.1)*.065+cos(p.y*1.8+time*1.35)*.04;vec4 w=modelMatrix*vec4(p,1.);wp=w.xyz;vn=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+ fragmentShader:`varying vec3 wp;varying vec3 vn;uniform float time;uniform vec3 waterColor;void main(){vec3 n=normalize(vn);vec3 view=normalize(cameraPosition-wp);float fres=pow(1.-max(dot(n,view),0.),3.);float waves=sin(wp.x*2.2+time*1.7)*cos(wp.z*2.+time)*.055;float glint=pow(max(dot(reflect(normalize(vec3(-.5,-.8,-.4)),n),view),0.),35.);vec3 col=waterColor+waves;col=mix(col,vec3(.55,.85,.96),fres*.5);col+=vec3(1.,.9,.72)*glint*.55;gl_FragColor=vec4(col,1.);}`
+});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(24,17,100,80),waterMat);water.rotation.x=-Math.PI/2;water.position.y=.08;scene.add(water);
+
+function addBox(parent,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function clearGroup(g){while(g.children.length){const c=g.children[0];g.remove(c)}}
+function addMountain(x,z,r,h,mat=rockMat){
+ const geo=new THREE.ConeGeometry(r,h,8,5);geo.rotateY(.23);
+ const m=new THREE.Mesh(geo,mat);m.position.set(x,h/2-1,z);m.castShadow=true;m.receiveShadow=true;environment.add(m);
+ // Snow cap on distant alpine summits
+ if(selectedLocation==='mountain'&&h>23){
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.34,h*.22,8),new THREE.MeshStandardMaterial({color:0xe7eff0,roughness:.95}));
+  cap.position.set(x,h*.88-1,z);environment.add(cap);
  }
-
- // Diving tower
- box(environment,.5,selectedHeight+.7,.5,-7,selectedHeight/2,0,metal);
- box(environment,3,.3,1.7,-6,selectedHeight,0,concrete);
- box(environment,2.8,.12,1.5,-6,selectedHeight+.2,0,
-  new THREE.MeshStandardMaterial({color:0x168dbb,roughness:.35}));
-
- // Platform supports
- for(let z of [-.65,.65]){
-  box(environment,.14,selectedHeight,.14,-6.8,selectedHeight/2,z,metal);
- }
-
- // Arena / destination dressing
- if(selectedLocation==="olympic"){
-  for(let row=0;row<5;row++){
-   for(let i=0;i<17;i++){
-    box(environment,.7,.3,.65,-12+i*1.45,1+row*.5,-12-row*.8,
-     new THREE.MeshStandardMaterial({color:i%2?0x145079:0x256d94}));
+}
+function addPalm(x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,5.5,9),new THREE.MeshStandardMaterial({color:0x765039,roughness:.95}));
+ trunk.position.set(x,2.7,z);trunk.rotation.z=.12;environment.add(trunk);
+ const leafMat=new THREE.MeshStandardMaterial({color:0x236d3d,roughness:.85,side:THREE.DoubleSide});
+ for(let i=0;i<9;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.5,4.1,5),leafMat);leaf.position.set(x+Math.cos(i*Math.PI/4)*1.2,5.2,z+Math.sin(i*Math.PI/4)*1.2);leaf.rotation.z=Math.cos(i*Math.PI/4)*.9;leaf.rotation.x=Math.sin(i*Math.PI/4)*.9;environment.add(leaf)}
+}
+function addSpectator(x,y,z,shirt){
+ const g=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.38,4,8),new THREE.MeshStandardMaterial({color:shirt,roughness:.8}));torso.position.y=.38;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),new THREE.MeshStandardMaterial({color:0xc58c69,roughness:.8}));head.position.y=.72;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.145,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x33251f}));hair.position.y=.76;g.add(hair);
+ g.position.set(x,y,z);environment.add(g);
+}
+function addIndoorArena(){
+ // Full aquatic-centre shell: floor, walls, roof and glazed side bays.
+ addBox(environment,58,.7,46,0,-.65,0,new THREE.MeshStandardMaterial({color:0x253c50,roughness:.85}));
+ const wallMat=new THREE.MeshStandardMaterial({color:0x344e63,roughness:.65,metalness:.15});
+ addBox(environment,58,17,1,0,8.5,-21,wallMat);addBox(environment,1,17,42,-28,8.5,0,wallMat);addBox(environment,1,17,42,28,8.5,0,wallMat);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(58,.7,44),new THREE.MeshStandardMaterial({color:0x405b70,metalness:.25,roughness:.5}));roof.position.set(0,17.5,0);environment.add(roof);
+ // Roof beams and clerestory windows
+ for(let z=-18;z<=18;z+=6)addBox(environment,58,.22,.25,0,16.9,z,metalMat);
+ const glass=new THREE.MeshPhysicalMaterial({color:0x91cbe4,transparent:true,opacity:.22,metalness:.2,roughness:.12});
+ for(let x=-22;x<=22;x+=8)addBox(environment,.15,10,.08,x,9,-20.42,glass);
+ // Spectator tiers on both long sides, seats and people.
+ const seatColors=[0x155a85,0x247eaa,0x17466e,0x3287a5,0x9b593f,0xd1a64c];
+ for(const side of [-1,1]){
+  for(let row=0;row<7;row++){
+   const z=side*(10.8+row*.95),y=.8+row*.53;
+   addBox(environment,48,.35,1.05,0,y,z,new THREE.MeshStandardMaterial({color:0x536c7e,roughness:.8}));
+   for(let i=0;i<42;i++){
+    const x=-22+i*1.07;
+    addBox(environment,.62,.32,.58,x,y+.28,z,new THREE.MeshStandardMaterial({color:seatColors[(i+row)%seatColors.length],roughness:.65}));
+    if((i+row)%2===0)addSpectator(x,y+.46,z+side*.05,[0xe15d4d,0x397fc4,0xe0b94f,0x42a47b,0x8d64b2][(i*3+row)%5]);
    }
   }
-  for(let x of [-9,9]){
-   box(environment,.3,8,.3,x,4,-12,metal);
+ }
+ // Strong overhead floodlights with visible fixtures
+ for(let x=-20;x<=20;x+=10){
+  addBox(environment,.45,.4,2,x,16.25,0,metalMat);
+  const light=new THREE.SpotLight(0xe4f5ff,110,48,.75,.55,1.5);light.position.set(x,15.8,0);light.target.position.set(0,0,0);scene.add(light);scene.add(light.target);
+ }
+ // Blue lane ropes and pool markings
+ for(let z=-6;z<=6;z+=3){
+  const rope=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,22,10),new THREE.MeshStandardMaterial({color:0x1e9ac8,metalness:.2,roughness:.4}));
+  rope.rotation.z=Math.PI/2;rope.position.set(0,.2,z);environment.add(rope);
+ }
+}
+function buildEnvironment(){
+ clearGroup(environment);
+ const p=presets[selectedLocation];
+ scene.background.set(p.sky);scene.fog.color.set(p.sky);waterMat.uniforms.waterColor.value.set(p.water);
+ // Environment-specific ambient and key light
+ hemi.intensity=p.indoor?1.25:2.1;sun.intensity=p.indoor?1.0:3.1;
+ if(p.indoor){
+  scene.fog.near=85;scene.fog.far=180;
+  addIndoorArena();
+ }else{
+  scene.fog.near=55;scene.fog.far=155;
+  addBox(environment,130,.5,130,0,-.65,0,groundMat);
+  // Detailed rocky mountain ranges form a real horizon, not a blank backdrop.
+  if(selectedLocation==='mountain'){
+   for(let i=0;i<15;i++)addMountain(-58+i*8,-42,10+(i%3)*3,26+(i%5)*7);
+   for(let i=0;i<12;i++)addMountain(-52+i*10,36,9+(i%4)*2,22+(i%6)*5);
+  }else if(selectedLocation==='ocean'){
+   for(let i=0;i<14;i++)addMountain(-62+i*9,35,10+(i%3)*3,20+(i%4)*5);
+   // Far ocean horizon and headland
+   for(let i=0;i<9;i++)addMountain(-50+i*12,-48,11,16+(i%3)*4,new THREE.MeshStandardMaterial({color:0x637b80,roughness:1}));
+  }else{
+   for(let i=0;i<13;i++)addMountain(-58+i*10,-42,12+(i%3)*3,18+(i%4)*5,new THREE.MeshStandardMaterial({color:0x4e7561,roughness:1}));
+   for(let i=0;i<12;i++)addPalm(-28+i*5,22+(i%2)*5);
+   for(let i=0;i<7;i++)addPalm(-30+i*10,-24);
   }
- }else if(selectedLocation==="tropical"){
+  // distant hills and landscaped resort grounds
   for(let i=0;i<12;i++){
-   const x=-18+(i%6)*7,z=12+Math.floor(i/6)*7;
-   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,4,8),
-    new THREE.MeshStandardMaterial({color:0x775139}));
-   trunk.position.set(x,2,z);environment.add(trunk);
-   for(let j=0;j<7;j++){
-    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.55,4,5),
-     new THREE.MeshStandardMaterial({color:0x247d43,roughness:.9}));
-    leaf.position.set(x+Math.sin(j)*1.2,4.2,z+Math.cos(j)*1.2);
-    leaf.rotation.z=Math.sin(j)*.8;leaf.rotation.x=Math.cos(j)*.8;
-    environment.add(leaf);
-   }
+   const hill=new THREE.Mesh(new THREE.SphereGeometry(12,18,10),new THREE.MeshStandardMaterial({color:selectedLocation==='tropical'?0x477c53:0x6b7977,roughness:1}));
+   hill.scale.set(1,.45,1);hill.position.set(-50+i*10,-2,-58);environment.add(hill);
   }
- }else if(selectedLocation==="mountain"){
-  for(let i=0;i<11;i++){
-   const mountain=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*5,18+Math.random()*12,5),
-    new THREE.MeshStandardMaterial({color:0x627b78,roughness:1}));
-   mountain.position.set(-35+i*8,9,-35);
-   environment.add(mountain);
-  }
- }else if(selectedLocation==="ocean"){
-  for(let i=0;i<8;i++){
-   const cliff=new THREE.Mesh(new THREE.ConeGeometry(7,18+Math.random()*8,5),
-    new THREE.MeshStandardMaterial({color:0x75675b,roughness:1}));
-   cliff.position.set(-30+i*9,6,17);
-   environment.add(cliff);
-  }
- }else if(selectedLocation==="city"){
-  for(let i=0;i<18;i++){
-   const h=8+Math.random()*20;
-   const building=box(environment,4,h,4,-35+(i%6)*13,h/2,-20-Math.floor(i/6)*10,
-    new THREE.MeshStandardMaterial({color:0x536c81,metalness:.5,roughness:.5}));
-   for(let j=0;j<3;j++){
-    box(environment,.1,.1,4,building.position.x,h*.3+j*3,building.position.z+2.05,
-     new THREE.MeshStandardMaterial({color:0x9bcde3,emissive:0x183d56}));
-   }
-  }
+ }
+ // Pool surround and clear coping
+ addBox(environment,27,.45,20,0,-.1,0,concreteMat);
+ addBox(environment,25,.18,18,0,.13,0,poolEdgeMat);
+ // pool blue inner walls and floor
+ addBox(environment,23,.5,16,0,-.45,0,new THREE.MeshStandardMaterial({color:p.water,roughness:.35,metalness:.08}));
+ for(const z of [-8.15,8.15])addBox(environment,25,.35,.35,0,.18,z,poolEdgeMat);
+ for(const x of [-12.15,12.15])addBox(environment,.35,.35,16,x,.18,0,poolEdgeMat);
+ // Diving tower, multiple levels
+ const towerX=-8;
+ addBox(environment,.45,selectedHeight+2,.45,towerX,selectedHeight/2,0,metalMat);
+ for(const h of [1,3,5,7.5,10]){
+  if(h>selectedHeight+.01)continue;
+  addBox(environment,3.8,.22,1.65,towerX+1.0,h,0,concreteMat);
+  addBox(environment,3.6,.1,1.5,towerX+1.0,h+.16,0,new THREE.MeshStandardMaterial({color:0x168dbb,roughness:.4}));
+ }
+ for(const z of [-.65,.65])addBox(environment,.12,selectedHeight,.12,towerX-.3,selectedHeight/2,z,metalMat);
+ // railings around top deck
+ for(const z of [-.85,.85])addBox(environment,3.2,.08,.08,towerX+1,selectedHeight+.75,z,metalMat);
+ // Warm path lights on the outdoor pool deck
+ if(!p.indoor)for(let i=0;i<8;i++){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.4,10),metalMat);post.position.set(-11+i*3,.8,10);environment.add(post);
+  const lamp=new THREE.PointLight(0xffd8a0,1.2,5);lamp.position.set(-11+i*3,1.6,10);scene.add(lamp);
  }
 }
 
-// Character
-
-const diver=new THREE.Group();
-scene.add(diver);
-const body=new THREE.Group();
-diver.add(body);
-
-function ball(parent,r,x,y,z,material,sx=1,sy=1,sz=1){
- const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),material);
- m.position.set(x,y,z);m.scale.set(sx,sy,sz);
- m.castShadow=true;parent.add(m);return m;
+// Character built from connected anatomical forms, with visible joints, shoulders, hips, hands, feet and face.
+const diver=new THREE.Group();scene.add(diver);
+const body=new THREE.Group();diver.add(body);
+const swimMat=new THREE.MeshPhysicalMaterial({color:clothing,roughness:.42,clearcoat:.35});
+const skinMat=new THREE.MeshPhysicalMaterial({color:skinTone,roughness:.62,clearcoat:.12});
+const hairMat=new THREE.MeshStandardMaterial({color:0x30251f,roughness:.9});
+const eyeMat=new THREE.MeshStandardMaterial({color:0x17191c,roughness:.5});
+const hatGroup=new THREE.Group();body.add(hatGroup);
+function ell(parent,rx,ry,rz,x,y,z,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);m.scale.set(rx,ry,rz);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function capsuleBetween(parent,a,b,r1,r2,mat){
+ const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),16),mat);
+ mesh.position.copy(A).add(B).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());mesh.castShadow=true;parent.add(mesh);
+ const j1=ell(parent,r1,r1,r1,...a,mat),j2=ell(parent,r2,r2,r2,...b,mat);
+ return {mesh,j1,j2};
 }
-function limb(parent,a,b,r,material){
- const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b);
- const dir=v2.clone().sub(v1);
- const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),16),material);
- m.position.copy(v1).add(v2).multiplyScalar(.5);
- m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
- m.castShadow=true;parent.add(m);return m;
+// torso: chest, waist and pelvis make a tapered human silhouette
+ell(body,.29,.39,.17,0,.35,0,skinMat);
+ell(body,.235,.31,.145,0,.02,0,swimMat);
+ell(body,.27,.19,.17,0,-.29,0,swimMat);
+ell(body,.30,.13,.18,0,.58,0,skinMat);
+ell(body,.15,.19,.14,0,.83,0,skinMat);
+// ears, nose, eyes, brows and hair cap
+ell(body,.045,.065,.04,-.155,.84,0,skinMat);ell(body,.045,.065,.04,.155,.84,0,skinMat);
+ell(body,.035,.045,.05,0,.82,.14,skinMat);
+for(const s of [-1,1]){
+ ell(body,.025,.018,.012,s*.065,.87,.122,eyeMat);
+ ell(body,.034,.012,.012,s*.065,.905,.12,hairMat);
 }
-
-ball(body,.29,0,.25,0,swimsuit,.8,1.5,.55);
-ball(body,.22,0,.8,0,skin);
-ball(body,.27,0,.48,0,skin,1.3,.75,.8);
-
-const armParts=[];
-for(let side of [-1,1]){
- const upper=limb(body,[0,.45,0],[side*.55,.15,0],.1,skin);
- const lower=limb(body,[side*.55,.15,0],[side*.7,-.2,0],.075,skin);
- armParts.push({upper,lower,side});
+ell(body,.155,.09,.145,0,.98,-.005,hairMat);
+const mouth=ell(body,.045,.009,.009,0,.76,.143,new THREE.MeshStandardMaterial({color:0x6c3430}));
+const armRig=[],legRig=[];
+for(const s of [-1,1]){
+ // arms with deltoid, upper arm, elbow, forearm, wrist and hand
+ ell(body,.145,.16,.14,s*.31,.53,0,skinMat);
+ const upper=capsuleBetween(body,[s*.34,.51,0],[s*.48,.17,.015],.105,.085,skinMat);
+ const elbow=ell(body,.085,.085,.085,s*.48,.17,.015,skinMat);
+ const fore=capsuleBetween(body,[s*.48,.17,.015],[s*.52,-.13,.04],.078,.06,skinMat);
+ const hand=ell(body,.07,.105,.045,s*.52,-.22,.04,skinMat);
+ for(let f=0;f<4;f++)capsuleBetween(body,[s*(.49+f*.018),-.23,.06],[s*(.49+f*.018),-.31,.06],.012,.009,skinMat);
+ armRig.push({s,upper,fore,hand,elbow});
+ // legs with thigh, knee, calf, ankle and foot
+ const hip=ell(body,.14,.16,.14,s*.145,-.31,0,skinMat);
+ const thigh=capsuleBetween(body,[s*.15,-.35,0],[s*.17,-.75,.005],.115,.085,skinMat);
+ const knee=ell(body,.085,.09,.09,s*.17,-.75,.005,skinMat);
+ const calf=capsuleBetween(body,[s*.17,-.76,.005],[s*.17,-1.15,.02],.08,.055,skinMat);
+ const foot=ell(body,.075,.07,.15,s*.17,-1.22,.075,skinMat);
+ legRig.push({s,thigh,calf,knee,foot});
 }
-
-const legParts=[];
-for(let side of [-1,1]){
- const upper=limb(body,[side*.13,-.3,0],[side*.16,-.85,0],.13,skin);
- const lower=limb(body,[side*.16,-.85,0],[side*.16,-1.4,0],.09,skin);
- const foot=ball(body,.12,side*.16,-1.43,0,skin,1,.4,1.6);
- legParts.push({upper,lower,foot,side});
-}
-
-// Hat
-const hat=new THREE.Group();
-body.add(hat);
-const hatMat=new THREE.MeshStandardMaterial({color:0x172b46,roughness:.65});
-const hatTop=new THREE.Mesh(new THREE.CylinderGeometry(.23,.24,.2,20),hatMat);
-hatTop.position.y=1.05;hat.add(hatTop);
-const brim=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.045,24),hatMat);
-brim.position.set(0,.96,.1);hat.add(brim);
-
-function updateHat(){
- hat.clear();
- if(hatType==="none")return;
- const top=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12,0,Math.PI*2,0,Math.PI/2),hatMat);
- top.position.y=1.03;top.scale.y=.8;hat.add(top);
- const brim=new THREE.Mesh(new THREE.CylinderGeometry(
-  hatType==="bucket"?.38:.3,hatType==="bucket"?.38:.3,.07,24),hatMat);
- brim.position.y=1.0;hat.add(brim);
- if(hatType==="beanie"){
-  top.scale.set(1,1.25,1);
+// swimsuit shorts overlay on upper thighs
+ell(body,.27,.17,.18,0,-.36,0,swimMat);
+// hat geometry
+function buildHat(){
+ clearGroup(hatGroup);if(hatType==='none')return;
+ const mat=new THREE.MeshStandardMaterial({color:0x183a5a,roughness:.7});
+ if(hatType==='beanie'){
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.17,20,12),mat);cap.scale.set(1,.75,1);cap.position.y=1.03;hatGroup.add(cap);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.055,20),new THREE.MeshStandardMaterial({color:0x55b9df}));band.position.y=.98;hatGroup.add(band);
+ }else{
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.16,20),mat);crown.position.y=1.02;hatGroup.add(crown);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(hatType==='bucket'?.25:.3,hatType==='bucket'?.25:.3,.035,24),mat);brim.position.set(0,.94,.035);hatGroup.add(brim);
  }
 }
-
-// Pose animation
-
-let tuck=0;
-function updatePose(){
- const t=tuck;
- for(const a of armParts){
-  const s=a.side;
-  const elbow=[s*(.55-.25*t),.15+.32*t,0];
-  const hand=[s*(.7-.4*t),-.2+.6*t,0];
-  positionLimb(a.upper,[0,.45,0],elbow,.1);
-  positionLimb(a.lower,elbow,hand,.075);
+function updatePose(tuck){
+ // Rotate the arms inward and bend legs for a tucked position.
+ for(const a of armRig){
+  const s=a.s,el=[s*(.48-.12*tuck),.17+.22*tuck,.015],hand=[s*(.52-.23*tuck),-.13+.45*tuck,.04];
+  setCapsule(a.upper,[s*.34,.51,0],el);a.elbow.position.set(...el);setCapsule(a.fore,el,hand);a.hand.position.set(...hand);
  }
- for(const l of legParts){
-  const s=l.side;
-  const knee=[s*(.16+.15*t),-.85+.5*t,0];
-  const foot=[s*(.16+.25*t),-1.4+.85*t,0];
-  positionLimb(l.upper,[s*.13,-.3,0],knee,.13);
-  positionLimb(l.lower,knee,foot,.09);
-  l.foot.position.set(...foot);
+ for(const l of legRig){
+  const s=l.s,knee=[s*(.17+.12*tuck),-.75+.42*tuck,.005],foot=[s*(.17+.19*tuck),-1.15+.72*tuck,.02];
+  setCapsule(l.thigh,[s*.15,-.35,0],knee);l.knee.position.set(...knee);setCapsule(l.calf,knee,foot);l.foot.position.set(foot[0],foot[1]-.07,foot[2]+.05);
  }
 }
-function positionLimb(m,a,b,r){
- const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b);
- const d=v2.clone().sub(v1);
- m.position.copy(v1).add(v2).multiplyScalar(.5);
- m.scale.y=d.length();
- m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
-}
+function setCapsule(r,a,b){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);r.mesh.position.copy(A).add(B).multiplyScalar(.5);r.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());r.mesh.scale.y=1;r.j1.position.copy(A);r.j2.position.copy(B)}
 
-// Game state
-
-let playing=false,airborne=false,finished=false;
-let velocity=new THREE.Vector3();
-let flipSpeed=0,twistSpeed=0;
-let rotation=0,twist=0;
-let diveTime=0;
+// Diving simulation
+let velocity=new THREE.Vector3(),flipSpeed=0,twistSpeed=0,flipTotal=0,twistTotal=0,tuck=0;
 const keys={};
-
-window.addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(e.code==="Space"&&playing&&!airborne&&!finished)jump();
- if(e.code==="Escape"&&playing)returnMenu();
-});
-window.addEventListener("keyup",e=>keys[e.code]=false);
-
-window.startGame=function(){
- $("menu").style.display="none";
- $("gameUI").style.display="block";
- $("result").style.display="none";
- $("locationHUD").textContent=locations[selectedLocation].name;
- $("heightHUD").textContent=selectedHeight+"M";
- playing=true;
- resetPlayer();
- $("hint").textContent="PRESS SPACE TO JUMP";
-};
-
-function resetPlayer(){
- airborne=false;finished=false;
- diver.position.set(-6,selectedHeight+1.3,0);
- body.rotation.set(0,0,0);
- flipSpeed=twistSpeed=rotation=twist=0;
- tuck=0;updatePose();
-}
-
-function jump(){
- airborne=true;
- velocity.set(3.3,Math.sqrt(2*9.81*(selectedHeight+1.2))*.72,0);
- diveTime=0;
- $("hint").textContent="";
-}
-
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(playing&&!airborne&&!finished)jump()}if(e.code==='Escape'&&playing)returnMenu()});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+function resetPlayer(){airborne=false;finished=false;diver.position.set(-6,selectedHeight+1.5,0);body.rotation.set(0,0,0);velocity.set(0,0,0);flipSpeed=twistSpeed=flipTotal=twistTotal=0;tuck=0;updatePose(0)}
+function jump(){airborne=true;velocity.set(3.1,Math.sqrt(2*9.81*(selectedHeight+1.1))*.72,0);$('hint').textContent=''}
 function finishDive(){
  airborne=false;finished=true;
- const flips=Math.abs(rotation)/(Math.PI*2);
- const twists=Math.abs(twist)/(Math.PI*2);
- const trick=flips*2.2+twists*1.8;
- const entry=Math.max(0,1-Math.abs(body.rotation.z%(Math.PI*2))/1.6);
- const score=THREE.MathUtils.clamp(4+trick+entry*2,0,10);
- $("score").textContent=score.toFixed(1);
- $("finalScore").textContent=score.toFixed(1)+"/10";
- $("finalDetails").innerHTML=
-  flips.toFixed(1)+" somersaults<br>"+
-  twists.toFixed(1)+" twists<br>"+
-  (score>=8?"Excellent dive!":score>=6?"Good effort!":"Keep practising!");
- $("result").style.display="flex";
+ const f=Math.abs(flipTotal)/(2*Math.PI),t=Math.abs(twistTotal)/(2*Math.PI);
+ const entry=Math.max(0,1-Math.abs(Math.sin(body.rotation.z)));
+ const points=THREE.MathUtils.clamp(4+f*1.9+t*1.6+entry*2,0,10);
+ $('score').textContent=points.toFixed(1);$('finalScore').textContent=points.toFixed(1)+'/10';
+ $('finalDetails').innerHTML=f.toFixed(1)+' somersaults<br>'+t.toFixed(1)+' twists<br>'+(points>8?'Excellent dive!':points>6?'Good effort!':'Keep practising!');
+ $('result').style.display='flex';
 }
-
-window.restartDive=function(){
- $("result").style.display="none";
- resetPlayer();
- $("hint").textContent="PRESS SPACE TO JUMP";
-};
-
-window.returnMenu=function(){
- playing=false;airborne=false;
- $("result").style.display="none";
- $("gameUI").style.display="none";
- $("menu").style.display="flex";
- showSection("play");
-};
-
-// Main loop
+window.startGame=()=>{$('menu').style.display='none';$('hud').style.display='block';$('locationHUD').textContent=presets[selectedLocation].name;$('heightHUD').textContent=selectedHeight+'m';playing=true;resetPlayer();$('hint').textContent='PRESS SPACE TO JUMP'};
+window.restartDive=()=>{$('result').style.display='none';resetPlayer();$('hint').textContent='PRESS SPACE TO JUMP'};
+window.returnMenu=()=>{playing=false;airborne=false;$('result').style.display='none';$('hud').style.display='none';$('menu').style.display='flex';showSection('play')};
 
 const clock=new THREE.Clock();
-
 function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- const time=clock.elapsedTime;
-
- waterMaterial.uniforms.time.value=time;
- sky.material.uniforms.time.value=time;
-
- clouds.forEach((c,i)=>{
-  c.position.x+=dt*(.35+i*.04);
-  if(c.position.x>55)c.position.x=-55;
- });
-
- if(playing&&airborne){
-  diveTime+=dt;
-
-  let r=0,t=0;
-  if(keys.KeyW)r=1;
-  if(keys.KeyS)r=-1;
-  if(keys.KeyA)t=1;
-  if(keys.KeyD)t=-1;
-
-  tuck=keys.ShiftLeft||keys.ShiftRight?1:
-       keys.ControlLeft||keys.ControlRight?0:.1;
-
-  const power=8+10*tuck;
-  flipSpeed=THREE.MathUtils.damp(flipSpeed,r*power,5,dt);
-  twistSpeed=THREE.MathUtils.damp(twistSpeed,t*6,5,dt);
-
-  velocity.y-=9.81*dt;
-  diver.position.addScaledVector(velocity,dt);
-
-  body.rotation.z+=flipSpeed*dt;
-  body.rotation.y+=twistSpeed*dt;
-  rotation+=flipSpeed*dt;
-  twist+=twistSpeed*dt;
-
-  updatePose();
-
-  $("trickInfo").innerHTML=
-   (Math.abs(rotation)/(2*Math.PI)).toFixed(1)+" flips<br>"+
-   (Math.abs(twist)/(2*Math.PI)).toFixed(1)+" twists<br>"+
-   (tuck>.5?"TUCK":"STRAIGHT");
-
-  if(diver.position.y<=.2)finishDive();
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
+ waterMat.uniforms.time.value=time;
+ if(airborne){
+  const r=(keys.KeyW?1:0)-(keys.KeyS?1:0),tw=(keys.KeyA?1:0)-(keys.KeyD?1:0);
+  tuck=keys.ShiftLeft||keys.ShiftRight?1:(keys.ControlLeft||keys.ControlRight?0:.08);
+  flipSpeed=THREE.MathUtils.damp(flipSpeed,r*(8+10*tuck),5,dt);
+  twistSpeed=THREE.MathUtils.damp(twistSpeed,tw*6,5,dt);
+  velocity.y-=9.81*dt;diver.position.addScaledVector(velocity,dt);
+  body.rotation.z+=flipSpeed*dt;body.rotation.y+=twistSpeed*dt;flipTotal+=flipSpeed*dt;twistTotal+=twistSpeed*dt;
+  updatePose(tuck);
+  $('trickInfo').innerHTML=(Math.abs(flipTotal)/(2*Math.PI)).toFixed(1)+' flips<br>'+(Math.abs(twistTotal)/(2*Math.PI)).toFixed(1)+' twists<br>'+(tuck>.5?'TUCK':'STRAIGHT');
+  if(diver.position.y<=.25)finishDive();
  }
-
- // Third person camera
- const distance=Number($("cameraDistance").value||15);
- const targetX=airborne?diver.position.x:0;
- const targetY=airborne?Math.max(4,diver.position.y+3):5;
-
- camera.position.x=THREE.MathUtils.damp(camera.position.x,targetX+distance*.65,2,dt);
- camera.position.y=THREE.MathUtils.damp(camera.position.y,targetY+4,2,dt);
- camera.position.z=THREE.MathUtils.damp(camera.position.z,distance,2,dt);
+ const targetX=airborne?diver.position.x:0,targetY=airborne?Math.max(4,diver.position.y+3):5;
+ camera.position.x=THREE.MathUtils.damp(camera.position.x,targetX+12,2,dt);
+ camera.position.y=THREE.MathUtils.damp(camera.position.y,targetY+5,2,dt);
+ camera.position.z=THREE.MathUtils.damp(camera.position.z,18,2,dt);
  camera.lookAt(targetX,targetY,0);
-
  renderer.render(scene,camera);
 }
-
-rebuildEnvironment();
-diver.position.set(-6,selectedHeight+1.3,0);
-updateHat();
-animate();
-
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio*quality,2));
-});
-
+buildEnvironment();buildHat();resetPlayer();animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio*quality,2))});
 </script>
 </body>
 </html>
